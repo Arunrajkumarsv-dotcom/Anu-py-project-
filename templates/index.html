@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BookNest – Library Book Borrowing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+        <rect x="4" y="6" width="6" height="20" rx="1.5" fill="#F2B33D"/>
+        <rect x="12" y="4" width="6" height="22" rx="1.5" fill="#fff"/>
+        <rect x="20" y="8" width="6" height="18" rx="1.5" fill="#E0524A" transform="rotate(8 23 17)"/>
+        <rect x="3" y="26" width="26" height="2.5" rx="1.2" fill="#fff" opacity=".5"/>
+      </svg>
+      <span>BookNest</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab is-active" data-view="catalog" role="tab">Catalog</button>
+      <button class="tab" data-view="loans" role="tab">Loans <span class="count" id="overdueBadge" hidden></span></button>
+      <button class="tab" data-view="members" role="tab">Members</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ================= CATALOG ================= -->
+    <section id="view-catalog" class="view is-active">
+      <div class="hero">
+        <h1>What are you reading next?</h1>
+        <p class="hero-sub">Search the shelves, then lend a book in two clicks. Loans last {{ loan_days }} days.</p>
+        <div class="search">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="searchInput" type="search" placeholder="Search by title or author" autocomplete="off">
+        </div>
+        <div class="filters">
+          <select id="genreSelect" aria-label="Genre"><option value="All">All genres</option></select>
+          <label class="switch"><input type="checkbox" id="availableOnly"><span></span>Available now</label>
+        </div>
+      </div>
+
+      <div class="stats" id="stats"></div>
+      <div class="grid" id="bookGrid"></div>
+    </section>
+
+    <!-- ================= LOANS ================= -->
+    <section id="view-loans" class="view">
+      <div class="section-head">
+        <h2>Loans</h2>
+        <div class="chips" id="loanChips"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Book</th><th>Member</th><th>Borrowed</th><th>Due</th><th>Status</th><th></th></tr></thead>
+          <tbody id="loanRows"></tbody>
+        </table>
+      </div>
+      <p class="note">Fine: Rs. {{ fine }} per day after the due date.</p>
+    </section>
+
+    <!-- ================= MEMBERS ================= -->
+    <section id="view-members" class="view">
+      <div class="section-head"><h2>Members</h2></div>
+      <div class="members" id="memberGrid"></div>
+    </section>
+  </main>
+
+  <!-- Borrow dialog -->
+  <dialog id="borrowDialog">
+    <form method="dialog" id="borrowForm">
+      <h3>Lend this book</h3>
+      <p class="dialog-book" id="dialogBook"></p>
+      <label for="memberSelect">Member</label>
+      <select id="memberSelect" required></select>
+      <p class="dialog-due" id="dialogDue"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" id="cancelBorrow">Cancel</button>
+        <button type="submit" class="btn primary">Lend book</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>window.LOAN_DAYS = {{ loan_days }};</script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
